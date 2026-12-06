@@ -180,6 +180,7 @@ private:
 	Common::String _currentSoundName;
 
 	bool _enable;
+	bool _activeFade;
 
 	Common::Array<AudioDecoder *> _sampleSounds[kNumSampledMenus];
 

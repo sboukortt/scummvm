@@ -85,7 +85,6 @@ Score::Score(Movie *movie, bool haveInteractivity) {
 	_cursorDirty = false;
 	_waitForClick = false;
 	_waitForClickCursor = false;
-	_activeFade = false;
 	_exitFrameCalled = false;
 	_stopPlayCalled = false;
 	_playState = kPlayNotStarted;
@@ -634,9 +633,7 @@ void Score::updateNextFrameTime() {
 }
 
 void Score::update() {
-	if (_activeFade) {
-		_activeFade = _soundManager->fadeChannels();
-	}
+	_soundManager->fadeChannels();
 
 	// Process timeout events independently of the frame delay
 	if (_haveInteractivity && !_window->_playbackPaused) {
@@ -1098,9 +1095,7 @@ bool Score::renderPrePaletteCycle(RenderMode mode) {
 				);
 				_vm->setPalette(calcPal, 256);
 				_vm->draw();
-				if (_activeFade) {
-					_activeFade = _soundManager->fadeChannels();
-				}
+				_soundManager->fadeChannels();
 				// On click, stop loop and reset palette
 				if (_vm->processSysEvents(true)) {
 					debugC(2, kDebugImages, "Score::renderPrePaletteCycle(): interrupted, setting palette to %s", currentPalette.asString().c_str());
@@ -1141,9 +1136,7 @@ bool Score::renderPrePaletteCycle(RenderMode mode) {
 				);
 				_vm->setPalette(calcPal, 256);
 				_vm->draw();
-				if (_activeFade) {
-					_activeFade = _soundManager->fadeChannels();
-				}
+				_soundManager->fadeChannels();
 				// On click, stop loop and reset palette
 				if (_vm->processSysEvents(true)) {
 					debugC(2, kDebugImages, "Score::renderPrePaletteCycle(): interrupted, setting palette to %s", currentPalette.asString().c_str());
@@ -1264,9 +1257,7 @@ void Score::renderPaletteCycle(RenderMode mode) {
 					uint32 startTime = g_system->getMillis();
 					_vm->shiftPalette(firstColor, lastColor, false);
 					_vm->draw();
-					if (_activeFade) {
-						_activeFade = _soundManager->fadeChannels();
-					}
+					_soundManager->fadeChannels();
 					// On click, stop loop and reset palette
 					if (_vm->processSysEvents(true)) {
 						_vm->setPalette(currentPalette);
@@ -1281,9 +1272,7 @@ void Score::renderPaletteCycle(RenderMode mode) {
 						uint32 startTime = g_system->getMillis();
 						_vm->shiftPalette(firstColor, lastColor, true);
 						_vm->draw();
-						if (_activeFade) {
-							_activeFade = _soundManager->fadeChannels();
-						}
+						_soundManager->fadeChannels();
 						// On click, stop loop and reset palette
 						if (_vm->processSysEvents(true)) {
 							_vm->setPalette(currentPalette);
@@ -1402,9 +1391,7 @@ void Score::renderPaletteCycle(RenderMode mode) {
 				_vm->draw();
 				for (int i = 0; i < kFadeColorWait; i++) {
 					uint32 startTime = g_system->getMillis();
-					if (_activeFade) {
-						_activeFade = _soundManager->fadeChannels();
-					}
+					_soundManager->fadeChannels();
 					// On click, stop loop and reset palette
 					if (_vm->processSysEvents(true)) {
 						debugC(2, kDebugImages, "Score::renderPaletteCycle(): interrupted, setting palette to %s", currentPalette.asString().c_str());
@@ -1429,9 +1416,7 @@ void Score::renderPaletteCycle(RenderMode mode) {
 					);
 					_vm->setPalette(calcPal, 256);
 					_vm->draw();
-					if (_activeFade) {
-						_activeFade = _soundManager->fadeChannels();
-					}
+					_soundManager->fadeChannels();
 					// On click, stop loop and reset palette
 					if (_vm->processSysEvents(true)) {
 						debugC(2, kDebugImages, "Score::renderPaletteCycle(): interrupted, setting palette to %s", currentPalette.asString().c_str());

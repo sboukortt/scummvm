@@ -228,7 +228,6 @@ public:
 	bool _waitForClick;
 	bool _waitForClickCursor;
 	bool _cursorDirty;
-	bool _activeFade;
 	bool _exitFrameCalled;
 	bool _stopPlayCalled;
 	Cursor _defaultCursor;

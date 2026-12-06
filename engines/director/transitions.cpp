@@ -28,6 +28,7 @@
 #include "director/director.h"
 #include "director/movie.h"
 #include "director/score.h"
+#include "director/sound.h"
 #include "director/window.h"
 
 namespace Director {
@@ -587,6 +588,7 @@ void Window::playTransition(uint frame, RenderMode mode, uint16 transDuration, u
 		debugC(6, kDebugImages, "Window::playTransition(): delaying for %d", diff);
 		g_director->delayMillis(diff);
 
+		_soundManager->fadeChannels();
 		g_lingo->executePerFrameHook(t.frame, i, false);
 	}
 

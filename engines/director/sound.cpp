@@ -57,6 +57,7 @@ DirectorSound::DirectorSound(Window *window) : _window(window) {
 	_speaker->init();
 
 	_enable = true;
+	_activeFade = false;
 }
 
 DirectorSound::~DirectorSound() {
@@ -279,8 +280,8 @@ void DirectorSound::registerFade(int soundChannel, bool fadeIn, int ticks, bool 
 	if (!assertChannel(soundChannel))
 		return;
 
-	int startVol = fadeIn ? 0 :  _channels[soundChannel]->volume;
-	int targetVol = fadeIn ? _channels[soundChannel]->volume : 0;
+	int startVol = fadeIn ? 0 : _channels[soundChannel]->volume;
+	int targetVol = fadeIn ? _volumes.getValOrDefault(soundChannel, g_director->_defaultVolume) : 0;
 	registerFade(soundChannel, startVol, targetVol, ticks, autoStop);
 }
 
@@ -300,9 +301,13 @@ void DirectorSound::registerFade(int soundChannel, int startVol, int targetVol, 
 	_mixer->setChannelVolume(_channels[soundChannel]->handle, startVol);
 
 	_channels[soundChannel]->volume = startVol;
+	_activeFade = true;
 }
 
 bool DirectorSound::fadeChannels() {
+	if (!_activeFade)
+		return false;
+
 	bool ongoing = false;
 
 	for (auto &it : _channels) {
@@ -311,9 +316,14 @@ bool DirectorSound::fadeChannels() {
 			continue;
 
 		fade->lapsedTicks = _window->getVM()->getMacTicks() - fade->startTicks;
-		if (fade->lapsedTicks > fade->totalTicks) {
-			if (fade->autoStop)
+		if (fade->totalTicks <= 0 || fade->lapsedTicks >= fade->totalTicks) {
+			if (fade->autoStop) {
 				stopSound(it._key);
+			} else if (it._value->volume != fade->targetVol) {
+				debugC(5, kDebugSound, "DirectorSound::fadeChannel(): fading channel %d volume to %d", it._key, fade->targetVol);
+				_mixer->setChannelVolume(it._value->handle, fade->targetVol);
+				it._value->volume = fade->targetVol;
+			}
 			continue;
 		}
 
@@ -330,6 +340,8 @@ bool DirectorSound::fadeChannels() {
 		it._value->volume = fadeVol;
 		ongoing = true;
 	}
+
+	_activeFade = ongoing;
 	return ongoing;
 }
 

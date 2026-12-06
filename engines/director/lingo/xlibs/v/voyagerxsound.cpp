@@ -155,9 +155,6 @@ int VoyagerXSoundXObject::fade(int chan, int endvol, int duration, bool autostop
 	}
 	int channelID = _channels[chan]->channelID;
 	_soundManager->registerFade(channelID, _soundManager->getChannelVolume(channelID), endvol, duration*60, autostop);
-	Window *window = g_director->getCurrentWindow();
-	Score *score = window->getCurrentMovie()->getScore();
-	score->_activeFade = true;
 	return 1;
 }
 
