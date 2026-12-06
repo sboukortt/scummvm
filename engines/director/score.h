@@ -66,7 +66,7 @@ struct Label {
 
 class Score {
 public:
-	Score(Movie *movie, bool haveInteractivity);
+	Score(Movie *movie, bool haveInteractivity, int16 defaultCastLib = 0);
 	~Score();
 
 	Movie *getMovie() const { return _movie; }
@@ -241,6 +241,7 @@ public:
 	bool _disableGoPlayUpdateStage;
 
 	bool _haveInteractivity;
+	int16 _defaultCastLib;
 
 private:
 	DirectorEngine *_vm;

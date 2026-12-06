@@ -56,12 +56,13 @@ namespace Director {
 
 #include "director/palette-fade.h"
 
-Score::Score(Movie *movie, bool haveInteractivity) {
+Score::Score(Movie *movie, bool haveInteractivity, int16 defaultCastLib) {
 	_movie = movie;
 	_window = movie->getWindow();
 	_vm = _movie->getVM();
 	_lingo = _vm->getLingo();
 	_haveInteractivity = haveInteractivity;
+	_defaultCastLib = defaultCastLib ? defaultCastLib : DEFAULT_CAST_LIB;
 
 	_soundManager = _window->getSoundManager();
 

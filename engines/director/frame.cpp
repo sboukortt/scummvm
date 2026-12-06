@@ -804,26 +804,34 @@ void Frame::readMainChannelsD5(Common::MemoryReadStreamEndian &stream, uint16 of
 	while (stream.pos() < finishPosition) {
 		switch (stream.pos() - initPos + offset) {
 		// Sound/Tempo/Transition
-		case 0:
-			_mainChannels.actionId.castLib = stream.readUint16();
+		case 0: {
+				int castLib = stream.readSint16();
+				_mainChannels.actionId.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 2:
 			_mainChannels.actionId.member = stream.readUint16();
 			break;
-		case 4:
-			_mainChannels.sound1.castLib = stream.readUint16();
+		case 4: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound1.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 6:
 			_mainChannels.sound1.member = stream.readUint16();
 			break;
-		case 8:
-			_mainChannels.sound2.castLib = stream.readUint16();
+		case 8: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound2.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 10:
 			_mainChannels.sound2.member = stream.readUint16();
 			break;
-		case 12:
-			_mainChannels.trans.castLib = stream.readUint16();
+		case 12: {
+				int castLib = stream.readSint16();
+				_mainChannels.trans.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 14:
 			_mainChannels.trans.member = stream.readUint16();
@@ -975,7 +983,7 @@ void Frame::readSpriteD5(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 	uint32 initPos = stream.pos();
 	uint32 finishPosition = initPos + size;
 
-	readSpriteDataD5(stream, sprite, initPos - fieldPosition, finishPosition);
+	readSpriteDataD5(stream, sprite, initPos - fieldPosition, finishPosition, _score->_defaultCastLib);
 
 	if (fieldPosition > finishPosition) {
 		// This means that the relevant `case` label reads too many bytes and must be split
@@ -988,7 +996,7 @@ void Frame::readSpriteD5(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 		sprite._width = sprite._height = 0;
 }
 
-void readSpriteDataD5(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition) {
+void readSpriteDataD5(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition, int16 defaultCastLib) {
 	while (stream.pos() < finishPosition) {
 		switch (stream.pos() - startPosition) {
 		case 0:
@@ -1005,6 +1013,8 @@ void readSpriteDataD5(Common::SeekableReadStreamEndian &stream, Sprite &sprite, 
 			break;
 		case 2: {
 				int castLib = stream.readSint16();
+				if (castLib == -1)
+					castLib = defaultCastLib;
 				sprite._castId = CastMemberID(sprite._castId.member, castLib);
 				sprite._copyBackMask |= kSCBCastId;
 			}
@@ -1017,6 +1027,8 @@ void readSpriteDataD5(Common::SeekableReadStreamEndian &stream, Sprite &sprite, 
 			break;
 		case 6: {
 				int scriptCastLib = stream.readSint16();
+				if (scriptCastLib == -1)
+					scriptCastLib = defaultCastLib;
 				sprite._scriptId = CastMemberID(sprite._scriptId.member, scriptCastLib);
 				sprite._copyBackMask |= kSCBCastId;
 			}
@@ -1143,8 +1155,10 @@ void Frame::readMainChannelsD6(Common::MemoryReadStreamEndian &stream, uint16 of
 	while (stream.pos() < finishPosition) {
 		switch (stream.pos() - initPos + offset) {
 		// Script
-		case 0+0:
-			_mainChannels.actionId.castLib = stream.readUint16();
+		case 0+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.actionId.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 0+2:
 			_mainChannels.actionId.member = stream.readUint16();
@@ -1194,8 +1208,10 @@ void Frame::readMainChannelsD6(Common::MemoryReadStreamEndian &stream, uint16 of
 
 
 		// Transition
-		case 48+0:
-			_mainChannels.trans.castLib = stream.readUint16();
+		case 48+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.trans.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 48+2:
 			_mainChannels.trans.member = stream.readUint16();
@@ -1218,8 +1234,10 @@ void Frame::readMainChannelsD6(Common::MemoryReadStreamEndian &stream, uint16 of
 			break;
 
 		// Sound2
-		case 72+0:
-			_mainChannels.sound2.castLib = stream.readUint16();
+		case 72+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound2.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 72+2:
 			_mainChannels.sound2.member = stream.readUint16();
@@ -1242,8 +1260,10 @@ void Frame::readMainChannelsD6(Common::MemoryReadStreamEndian &stream, uint16 of
 			break;
 
 		// Sound1
-		case 96+0:
-			_mainChannels.sound1.castLib = stream.readUint16();
+		case 96+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound1.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 96+2:
 			_mainChannels.sound1.member = stream.readUint16();
@@ -1415,7 +1435,7 @@ void Frame::readSpriteD6(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 	uint32 initPos = stream.pos();
 	uint32 finishPosition = initPos + size;
 
-	readSpriteDataD6(stream, sprite, initPos - fieldPosition, finishPosition);
+	readSpriteDataD6(stream, sprite, initPos - fieldPosition, finishPosition, _score->_defaultCastLib);
 
 	if (stream.pos() > finishPosition) {
 		// This means that the relevant `case` label reads too many bytes and must be split
@@ -1428,7 +1448,7 @@ void Frame::readSpriteD6(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 		sprite._width = sprite._height = 0;
 }
 
-void readSpriteDataD6(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition) {
+void readSpriteDataD6(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition, int16 defaultCastLib) {
 	while (stream.pos() < finishPosition) {
 		switch (stream.pos() - startPosition) {
 		case 0:
@@ -1462,6 +1482,8 @@ void readSpriteDataD6(Common::SeekableReadStreamEndian &stream, Sprite &sprite, 
 			break;
 		case 4: {
 				int castLib = stream.readSint16();
+				if (castLib == -1)
+					castLib = defaultCastLib;
 				sprite._castId = CastMemberID(sprite._castId.member, castLib);
 				sprite._copyBackMask |= kSCBCastId;
 				debugC(6, kDebugLoading, "    sprite._castId: %d", sprite._castId.member);
@@ -1601,8 +1623,10 @@ void Frame::readMainChannelsD7(Common::MemoryReadStreamEndian &stream, uint16 of
 	while (stream.pos() < finishPosition) {
 		switch (stream.pos() - initPos + offset) {
 		// Script
-		case 0+0:
-			_mainChannels.actionId.castLib = stream.readUint16();
+		case 0+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.actionId.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 0+2:
 			_mainChannels.actionId.member = stream.readUint16();
@@ -1651,8 +1675,10 @@ void Frame::readMainChannelsD7(Common::MemoryReadStreamEndian &stream, uint16 of
 			break;
 
 		// Transition
-		case 96+0:
-			_mainChannels.trans.castLib = stream.readUint16();
+		case 96+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.trans.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 96+2:
 			_mainChannels.trans.member = stream.readUint16();
@@ -1675,8 +1701,10 @@ void Frame::readMainChannelsD7(Common::MemoryReadStreamEndian &stream, uint16 of
 			break;
 
 		// Sound2
-		case 144+0:
-			_mainChannels.sound2.castLib = stream.readUint16();
+		case 144+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound2.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 144+2:
 			_mainChannels.sound2.member = stream.readUint16();
@@ -1699,8 +1727,10 @@ void Frame::readMainChannelsD7(Common::MemoryReadStreamEndian &stream, uint16 of
 			break;
 
 		// Sound1
-		case 192+0:
-			_mainChannels.sound1.castLib = stream.readUint16();
+		case 192+0: {
+				int castLib = stream.readSint16();
+				_mainChannels.sound1.castLib = (castLib == -1) ? _score->_defaultCastLib : castLib;
+			}
 			break;
 		case 192+2:
 			_mainChannels.sound1.member = stream.readUint16();
@@ -1866,7 +1896,7 @@ void Frame::readSpriteD7(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 	uint32 initPos = stream.pos();
 	uint32 finishPosition = initPos + size;
 
-	readSpriteDataD7(stream, sprite, initPos - fieldPosition, finishPosition);
+	readSpriteDataD7(stream, sprite, initPos - fieldPosition, finishPosition, _score->_defaultCastLib);
 
 	if (stream.pos() > finishPosition) {
 		// This means that the relevant `case` label reads too many bytes and must be split
@@ -1879,7 +1909,7 @@ void Frame::readSpriteD7(Common::MemoryReadStreamEndian &stream, uint16 offset, 
 		sprite._width = sprite._height = 0;
 }
 
-void readSpriteDataD7(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition) {
+void readSpriteDataD7(Common::SeekableReadStreamEndian &stream, Sprite &sprite, int startPosition, int finishPosition, int16 defaultCastLib) {
 	byte unk[12];
 
 	while (stream.pos() < finishPosition) {
@@ -1907,6 +1937,8 @@ void readSpriteDataD7(Common::SeekableReadStreamEndian &stream, Sprite &sprite, 
 		case 4:
 			{
 				int castLib = stream.readSint16();
+				if (castLib == -1)
+					castLib = defaultCastLib;
 				sprite._castId = CastMemberID(sprite._castId.member, castLib);
 				sprite._copyBackMask |= kSCBCastId;
 			}
