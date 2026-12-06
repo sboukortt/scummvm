@@ -319,10 +319,21 @@ bool DirectorSound::fadeChannels() {
 		if (fade->totalTicks <= 0 || fade->lapsedTicks >= fade->totalTicks) {
 			if (fade->autoStop) {
 				stopSound(it._key);
-			} else if (it._value->volume != fade->targetVol) {
+			} else if (!fade->fadeIn && fade->targetVol == 0) {
+				// Director resets channel volume to default once a fadeOut completes,
+				// while keeping the faded-out sound muted in the mixer.
+				debugC(5, kDebugSound, "DirectorSound::fadeChannel(): finished fadeOut on channel %d", it._key);
+				_mixer->setChannelVolume(it._value->handle, 0);
+				it._value->volume = g_director->_defaultVolume;
+				_volumes[it._key] = g_director->_defaultVolume;
+				delete it._value->fade;
+				it._value->fade = nullptr;
+			} else {
 				debugC(5, kDebugSound, "DirectorSound::fadeChannel(): fading channel %d volume to %d", it._key, fade->targetVol);
 				_mixer->setChannelVolume(it._value->handle, fade->targetVol);
 				it._value->volume = fade->targetVol;
+				delete it._value->fade;
+				it._value->fade = nullptr;
 			}
 			continue;
 		}
