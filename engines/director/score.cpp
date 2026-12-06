@@ -280,7 +280,7 @@ int Score::getPreviousLabelNumber(int referenceFrame) {
 		return 0;
 
 	// One label
-	if (_labels->begin() == _labels->end())
+	if (_labels->size() == 1)
 		return (*_labels->begin())->number;
 
 	Common::SortedArray<Label *>::iterator previous = _labels->begin();
@@ -291,7 +291,7 @@ int Score::getPreviousLabelNumber(int referenceFrame) {
 			return (*previous)->number;
 	}
 
-	return 0;
+	return (*previous)->number;
 }
 
 void Score::startPlay() {
